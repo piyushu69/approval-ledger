@@ -1,0 +1,23 @@
+# Approval Ledger
+
+What happens if two workers resume the same agent task? This Python demo records the first decision and queues at most one local action. It never executes the action.
+
+## Try it with Python 3.11
+
+```sh
+python ledger.py
+python -m unittest -v
+python bench.py
+```
+
+The demo sends 32 approvals through eight worker threads. Inspect the one queued report in the output. No server or dependencies are required.
+
+## Why it works
+
+A conditional update changes only a pending row. The winning transaction writes the action into an outbox before committing. If that insert fails, SQLite rolls back the decision. A rejection is final. The tests cover retries, conflicting decisions after rejection and rollback.
+
+[Local benchmark](benchmark.txt) · All ten batches had exactly one successful transition. Each batch used a fresh database. Timings include thread startup and connection overhead.
+
+This pattern protects local state. A real dispatcher still needs an idempotency key at the destination to handle a crash after delivery. Production use also requires caller authentication and authorization.
+
+Built with Codex assistance.

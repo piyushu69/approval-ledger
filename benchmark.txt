@@ -1,0 +1,1 @@
+10 races, 32 requests each, one winner per race. Median batch time 41.79 ms.
