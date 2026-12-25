@@ -1,5 +1,11 @@
 # Approval Ledger
 
+[Piyush Upadhyay](https://github.com/piyushu69) · Python 3.11
+
+I wanted to see what two simultaneous approvals would do to the same request. In [ledger.py](ledger.py), the state change and the outbox insert share a transaction. If the insert fails, the request stays pending and a retry can still succeed.
+
+[Read the rollback test](test_ledger.py) · [Inspect the race benchmark](bench.py)
+
 What happens if two workers resume the same agent task? This Python demo records the first decision and queues at most one local action. It never executes the action.
 
 ## Try it with Python 3.11
