@@ -7,19 +7,23 @@ from tempfile import TemporaryDirectory
 
 
 def submit(path, key, action):
+    if key is None:
+        raise ValueError("A proposal ID is required")
     with closing(sqlite3.connect(path)) as db, db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS proposals (
-            id TEXT PRIMARY KEY, action TEXT NOT NULL,
+            id TEXT NOT NULL PRIMARY KEY, action TEXT NOT NULL,
             state TEXT NOT NULL DEFAULT 'pending'
             CHECK(state IN ('pending','approved','rejected')));
         CREATE TABLE IF NOT EXISTS outbox (
-            id TEXT PRIMARY KEY, action TEXT NOT NULL);
+            id TEXT NOT NULL PRIMARY KEY, action TEXT NOT NULL);
         """)
         db.execute("INSERT INTO proposals(id, action) VALUES (?,?)", (key, action))
 
 
 def decide(path, key, decision):
+    if key is None:
+        raise ValueError("A proposal ID is required")
     if decision not in ("approved", "rejected"):
         raise ValueError("Expected approved or rejected")
     with closing(sqlite3.connect(path)) as db, db:

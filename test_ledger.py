@@ -32,3 +32,11 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             decide(self.path, "demo", "approved")
         self.assertTrue(decide(self.path, "demo", "rejected"))
+
+    def test_null_key_cannot_leave_unreachable_proposals(self):
+        with self.assertRaises(ValueError):
+            submit(self.path, None, "unreachable")
+        with self.assertRaises(ValueError):
+            decide(self.path, None, "approved")
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute("SELECT id FROM proposals").fetchall(), [("demo",)])

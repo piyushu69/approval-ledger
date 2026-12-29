@@ -20,6 +20,8 @@ The demo sends 32 approvals through eight worker threads. Inspect the one queued
 
 ## Why it works
 
+Both submission and decision reject a missing (None) proposal ID. SQLite can accept multiple NULL values in a TEXT PRIMARY KEY column, but an equality lookup cannot match them. New tables also enforce NOT NULL. Existing tables retain their schema.
+
 A conditional update changes only a pending row. The winning transaction writes the action into an outbox before committing. If that insert fails, SQLite rolls back the decision. A rejection is final. The tests cover retries, conflicting decisions after rejection and rollback.
 
 [Local benchmark](benchmark.txt) · All ten batches had exactly one successful transition. Each batch used a fresh database. Timings include thread startup and connection overhead.
